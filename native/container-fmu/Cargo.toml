@@ -1,6 +1,7 @@
 [workspace]
 resolver = "3"
 members = ["container-fmu"]
+exclude = ["vendor"]
 
 [workspace.package]
 version = "0.1.0"
@@ -9,3 +10,8 @@ license = "BSD-2-Clause"
 
 [workspace.dependencies]
 fmi-rs = { version = "0.1.0" }
+
+# Applied: vendored fmi-rs 0.1.0 that keeps the FMI 2 callback functions alive for the lifetime
+# of the instance (see vendor/fmi-rs/src/fmi2/mod.rs). Remove once a fixed fmi-rs is released.
+[patch.crates-io]
+fmi-rs = { path = "vendor/fmi-rs" }

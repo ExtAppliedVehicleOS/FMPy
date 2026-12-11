@@ -43,3 +43,6 @@ tests/Rectifier/
 
 # generated documentation
 _build
+
+# Applied: build/ is a source directory of the vendored fmi-rs crate.
+!native/container-fmu/vendor/fmi-rs/build/

@@ -5,7 +5,8 @@
 #
 # Run it in the core-stack dev container, which provides python3.10, uv, CMake, a C/C++
 # compiler and cargo. The wheel is tagged for the glibc of the build machine.
-# SOURCE_DATE_EPOCH is the commit time, so rebuilding a commit yields the same wheel.
+# SOURCE_DATE_EPOCH is the commit time, so rebuilding a commit from a checkout at the same path
+# yields the same wheel (the native binaries embed absolute source paths).
 # See APPLIED.md for the Applied changes and how the wheel is published and consumed.
 set -euo pipefail
 
