@@ -1,21 +1,29 @@
 [project]
 name = "FMPy"
-version = "0.3.32"
+version = "0.3.32+applied.1"
 description = "Simulate Functional Mock-up Units (FMUs) in Python"
 readme = "README.md"
 requires-python = ">=3.10"
+# Applied: the floors of numpy, lxml and msgpack are lowered to the versions the
+# core-stack vehicle_os lock pins (upstream: numpy>=2.1.3, lxml>=5.3.0,
+# msgpack>=1.1.0). cmake and nbformat are only needed by optional features, so
+# they moved to the "compile" and "notebook" extras.
 dependencies = [
     "attrs>=24.2.0",
-    "cmake>=4.0.3",
     "jinja2>=3.1.4",
     "lark>=1.2.2",
-    "lxml>=5.3.0",
-    "msgpack>=1.1.0",
-    "nbformat>=5.10.4",
-    "numpy>=2.1.3",
+    "lxml>=4.9.2",
+    "msgpack>=1.0.8",
+    "numpy>=1.24.0",
 ]
 
 [project.optional-dependencies]
+compile = [
+    "cmake>=4.0.3",
+]
+notebook = [
+    "nbformat>=5.10.4",
+]
 examples = [
     "dask[bag]>=2024.11.2",
     "requests>=2.32.3",
@@ -30,8 +38,10 @@ gui = [
     "pywin32>=308; sys_platform == 'win32'",
 ]
 complete = [
+    "cmake>=4.0.3",
     "dash-bootstrap-components>=2.0.1",
     "dask[bag]>=2024.11.2",
+    "nbformat>=5.10.4",
     "requests>=2.32.3",
     "plotly>=5.24.1",
     "scipy>=1.14.1",
@@ -72,46 +82,20 @@ exclude = [
 packages = ["src/fmpy"]
 
 [tool.hatch.build.targets.wheel.force-include]
-"src/fmpy/container_fmu/binaries/aarch64-darwin/container_fmu.dylib" = "fmpy/container_fmu/binaries/aarch64-darwin/container_fmu.dylib"
-"src/fmpy/container_fmu/binaries/x86_64-darwin/container_fmu.dylib"  = "fmpy/container_fmu/binaries/x86_64-darwin/container_fmu.dylib"
+# Applied: the wheel is built for Linux x86_64 only (build_applied_wheel.sh), so only
+# the Linux binaries are force-included; hatchling fails on missing ones.
 "src/fmpy/container_fmu/binaries/x86_64-linux/container_fmu.so"      = "fmpy/container_fmu/binaries/x86_64-linux/container_fmu.so"
-"src/fmpy/container_fmu/binaries/x86_64-windows/container_fmu.dll"   = "fmpy/container_fmu/binaries/x86_64-windows/container_fmu.dll"
 
 "src/fmpy/remoting/linux64/client_tcp.so" = "fmpy/remoting/linux64/client_tcp.so"
 "src/fmpy/remoting/linux64/server_tcp"    = "fmpy/remoting/linux64/server_tcp"
 
-"src/fmpy/remoting/win32/client_sm.dll"  = "fmpy/remoting/win32/client_sm.dll"
-"src/fmpy/remoting/win32/client_tcp.dll" = "fmpy/remoting/win32/client_tcp.dll"
-"src/fmpy/remoting/win32/server_tcp.exe" = "fmpy/remoting/win32/server_tcp.exe"
-"src/fmpy/remoting/win32/server_sm.exe"  = "fmpy/remoting/win32/server_sm.exe"
-
-"src/fmpy/remoting/win64/client_sm.dll"  = "fmpy/remoting/win64/client_sm.dll"
-"src/fmpy/remoting/win64/client_tcp.dll" = "fmpy/remoting/win64/client_tcp.dll"
-"src/fmpy/remoting/win64/server_tcp.exe" = "fmpy/remoting/win64/server_tcp.exe"
-"src/fmpy/remoting/win64/server_sm.exe"  = "fmpy/remoting/win64/server_sm.exe"
-
-"src/fmpy/logging/darwin64/logging.dylib" = "fmpy/logging/darwin64/logging.dylib"
 "src/fmpy/logging/linux64/logging.so"     = "fmpy/logging/linux64/logging.so"
-"src/fmpy/logging/win32/logging.dll"      = "fmpy/logging/win32/logging.dll"
-"src/fmpy/logging/win64/logging.dll"      = "fmpy/logging/win64/logging.dll"
-
-"src/fmpy/sundials/aarch64-darwin/sundials_core.dylib"           = "fmpy/sundials/aarch64-darwin/sundials_core.dylib"
-"src/fmpy/sundials/aarch64-darwin/sundials_cvode.dylib"          = "fmpy/sundials/aarch64-darwin/sundials_cvode.dylib"
-"src/fmpy/sundials/aarch64-darwin/sundials_nvecserial.dylib"     = "fmpy/sundials/aarch64-darwin/sundials_nvecserial.dylib"
-"src/fmpy/sundials/aarch64-darwin/sundials_sunlinsoldense.dylib" = "fmpy/sundials/aarch64-darwin/sundials_sunlinsoldense.dylib"
-"src/fmpy/sundials/aarch64-darwin/sundials_sunmatrixdense.dylib" = "fmpy/sundials/aarch64-darwin/sundials_sunmatrixdense.dylib"
 
 "src/fmpy/sundials/x86_64-linux/sundials_core.so"           = "fmpy/sundials/x86_64-linux/sundials_core.so"
 "src/fmpy/sundials/x86_64-linux/sundials_cvode.so"          = "fmpy/sundials/x86_64-linux/sundials_cvode.so"
 "src/fmpy/sundials/x86_64-linux/sundials_nvecserial.so"     = "fmpy/sundials/x86_64-linux/sundials_nvecserial.so"
 "src/fmpy/sundials/x86_64-linux/sundials_sunlinsoldense.so" = "fmpy/sundials/x86_64-linux/sundials_sunlinsoldense.so"
 "src/fmpy/sundials/x86_64-linux/sundials_sunmatrixdense.so" = "fmpy/sundials/x86_64-linux/sundials_sunmatrixdense.so"
-
-"src/fmpy/sundials/x86_64-windows/sundials_core.dll"           = "fmpy/sundials/x86_64-windows/sundials_core.dll"
-"src/fmpy/sundials/x86_64-windows/sundials_cvode.dll"          = "fmpy/sundials/x86_64-windows/sundials_cvode.dll"
-"src/fmpy/sundials/x86_64-windows/sundials_nvecserial.dll"     = "fmpy/sundials/x86_64-windows/sundials_nvecserial.dll"
-"src/fmpy/sundials/x86_64-windows/sundials_sunlinsoldense.dll" = "fmpy/sundials/x86_64-windows/sundials_sunlinsoldense.dll"
-"src/fmpy/sundials/x86_64-windows/sundials_sunmatrixdense.dll" = "fmpy/sundials/x86_64-windows/sundials_sunmatrixdense.dll"
 
 [build-system]
 requires = ["hatchling"]
