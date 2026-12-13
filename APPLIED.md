@@ -45,18 +45,23 @@ embed absolute source paths. The wheel is tagged for the glibc of the build mach
 
 ## Use it in core-stack
 
-1. Push the commit you built to `ExtAppliedVehicleOS/FMPy`, then upload the wheel to
-   `vos-pypi-dev-local` with that commit as Artifactory properties. Published wheels are never
-   overwritten, so bump `+applied.<n>` for every new build:
+1. Upload the wheel to `vos-pypi-dev-local` with the commit it was built from as Artifactory
+   properties. Build from a clean checkout of the branch and push it first: the command reads the
+   version, branch and commit from the checkout, so they are only right for a wheel built from
+   that `HEAD` (in the default `dist/`). Published wheels are never overwritten, so bump
+   `+applied.<n>` for every new build. In the core-stack dev container, from `/stack/vehicle_os`:
 
    ```bash
-   moz upload_to_jfrog --type=whl <output_dir>/<wheel> \
+   FMPY=/stack/<path to this checkout>
+   VERSION=$(sed -n 's/^version = "\(.*\)"$/\1/p' "$FMPY/pyproject.toml")
+   moz upload_to_jfrog --type=whl "$FMPY"/dist/fmpy-"$VERSION"-py3-none-manylinux_*_x86_64.whl \
        --property vcs.url=https://github.com/ExtAppliedVehicleOS/FMPy \
-       --property vcs.revision=<commit>
+       --property vcs.branch="$(git -C "$FMPY" rev-parse --abbrev-ref HEAD)" \
+       --property vcs.revision="$(git -C "$FMPY" rev-parse HEAD)"
    ```
 
-   To find the commit a published wheel was built from, read the `vcs.revision` property of the
-   wheel in Artifactory.
+   To find the commit a published wheel was built from, read its `vcs.revision` property in
+   Artifactory.
 
 2. Set the version in `vehicle_os/tools/build/requirements.in`, delete the `fmpy` entry from
    `vehicle_os/tools/build/requirements_compiled_py310.txt` so pip-compile hashes the new
